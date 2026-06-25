@@ -127,17 +127,18 @@ def binary_analysis(checksum, src, tools_dir, app_dir, executable_name):
                 bin_path,
                 app_dir,
                 bin_type)
+            logger.info('Running strings against the Binary')
+            bin_dict['strings'] = strings_on_binary(bin_path.as_posix())
             binary_rule_matcher(
                 checksum,
                 binary_findings,
-                macho['symbols'], classdump)
+                macho['symbols'], classdump,
+                bin_dict['strings'])
             bin_dict['checksec'] = macho['checksec']
             bin_dict['libraries'] = macho['libraries']
             bin_dict['bin_code_analysis'] = binary_findings
             bin_dict['bin_info'] = bin_info
             bin_dict['bin_type'] = bin_type
-            logger.info('Running strings against the Binary')
-            bin_dict['strings'] = strings_on_binary(bin_path.as_posix())
             bin_dict['bin_path'] = bin_path
     except Exception as exp:
         msg = 'Failed to run IPA Binary Analysis'

@@ -29,10 +29,13 @@ def _add_bfindings(findings, desc, detailed_desc, rule):
                       'masvs': rule['masvs']}
 
 
-def binary_rule_matcher(checksum, findings, symbols, classdump):
+def binary_rule_matcher(checksum, findings, symbols, classdump,
+                        bin_strings=None):
     """Static Analysis Rule Matcher."""
     try:
         data = classdump + '\n'.join(symbols).encode('utf-8')
+        if bin_strings:
+            data += b'\n' + '\n'.join(bin_strings).encode('utf-8')
         for rule in ipa_rules.IPA_RULES:
 
             # CASE CHECK
