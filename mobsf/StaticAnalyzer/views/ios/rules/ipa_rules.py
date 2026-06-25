@@ -218,4 +218,66 @@ IPA_RULES = [
         'owasp-mobile': '',
         'masvs': STDS['masvs']['code-9'],
     },
+    {
+        'description': (
+            'Binary may use IOSSecuritySuite for '
+            'tampering and jailbreak detection.'),
+        'detailed_desc': (
+            'The binary may use IOSSecuritySuite '
+            'anti-tampering functions {}'),
+        'type': 'Regex',
+        'pattern': (
+            rb'\bIOSSecuritySuite\b|\bamIJailbroken\b|'
+            rb'\bamIDebugged\b|\bamITampered\b|'
+            rb'\bamIReverseEngineered\b|\bamIRuntimeHooked\b|'
+            rb'\bamIProxied\b|\bFileIntegrityCheck\b|'
+            rb'\bamIMSHooked\b|\bdenySymbolHook\b|'
+            rb'\bhasBreakpointAt\b|\bhasWatchpoint\b'),
+        'severity': INFO,
+        'input_case': 'exact',
+        'cvss': 0,
+        'cwe': '',
+        'owasp-mobile': '',
+        'masvs': STDS['masvs']['resilience-3'],
+    },
+    {
+        'description': (
+            'Binary may detect Frida, Substrate, '
+            'or other hooking frameworks.'),
+        'detailed_desc': (
+            'The binary may contain references to '
+            'hooking framework artifacts {}'),
+        'type': 'Regex',
+        'pattern': (
+            rb'\bFridaGadget\b|\bfrida-server\b|'
+            rb'\blibcycript\b|\bcynject\b|'
+            rb'\bSubstrateLoader\b|\bSSLKillSwitch\b|'
+            rb'\blibhooker\b|\bTweakInject\b|'
+            rb'\bMobileSubstrate\b'),
+        'severity': INFO,
+        'input_case': 'exact',
+        'cvss': 0,
+        'cwe': '',
+        'owasp-mobile': '',
+        'masvs': STDS['masvs']['resilience-4'],
+    },
+    {
+        'description': (
+            'Binary uses third-party cryptography library'),
+        'detailed_desc': (
+            'The binary may use third-party '
+            'cryptography libraries {}'),
+        'type': 'Regex',
+        'pattern': (
+            rb'\bCryptoSwift\b|\bRNCryptor\b|'
+            rb'\blibsodium\b|\bSodium\b|'
+            rb'\bOpenSSL\b|\bBoringSSL\b|'
+            rb'\bThemis\b'),
+        'severity': INFO,
+        'input_case': 'exact',
+        'cvss': 0,
+        'cwe': '',
+        'owasp-mobile': '',
+        'masvs': STDS['masvs']['crypto-2'],
+    },
 ]

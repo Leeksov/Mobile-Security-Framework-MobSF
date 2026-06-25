@@ -104,8 +104,8 @@ def ios_source_analysis(checksum, src):
         for pfile in Path(src).rglob('*'):
             if (
                 (pfile.suffix in ('.m', '.swift')
-                    and any(skip_path in pfile.as_posix()
-                            for skip_path in skp) is False
+                    and not any(skip_path in pfile.as_posix()
+                               for skip_path in skp)
                     and pfile.is_file())
             ):
                 content = None
@@ -152,3 +152,12 @@ def ios_source_analysis(checksum, src):
         msg = 'iOS Source Analysis Failed'
         logger.exception(msg)
         append_scan_status(checksum, msg, repr(exp))
+        return {
+            'api': {},
+            'code_anal': {},
+            'urls_list': [],
+            'urlnfile': [],
+            'domains': {},
+            'emailnfile': [],
+            'source_type': '',
+        }

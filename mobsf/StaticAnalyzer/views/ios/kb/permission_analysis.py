@@ -76,7 +76,38 @@ COCOA_KEYS = {
         'normal'),
     'NSLocalNetworkUsageDescription': (
         'Allow app to request access to the local network.',
-        'normnal'),
+        'normal'),
+    'NSUserTrackingUsageDescription': (
+        'Request permission to track user across apps and websites '
+        '(App Tracking Transparency, iOS 14+).',
+        'dangerous'),
+    'NSNearbyInteractionUsageDescription': (
+        'Access nearby interaction sessions using UWB (Ultra Wideband).',
+        'dangerous'),
+    'NSLocationAlwaysAndWhenInUseUsageDescription': (
+        'Access location information at all times (iOS 11+).',
+        'dangerous'),
+    'NSBluetoothAlwaysUsageDescription': (
+        'Access Bluetooth peripherals at all times (iOS 13+).',
+        'dangerous'),
+    'NSPhotoLibraryAddUsageDescription': (
+        'Add photos to the user\'s photo library.',
+        'dangerous'),
+    'NSLocationTemporaryUsageDescriptionDictionary': (
+        'Request temporary full accuracy location (iOS 14+).',
+        'normal'),
+    'NSSensorKitUsageDescription': (
+        'Access SensorKit data for research studies.',
+        'dangerous'),
+    'NSGKFriendListUsageDescription': (
+        'Access the user\'s Game Center friends list.',
+        'normal'),
+    'NSIdentityUsageDescription': (
+        'Access the user\'s identity information.',
+        'dangerous'),
+    'NSWorldSensingUsageDescription': (
+        'Access world sensing data for ARKit.',
+        'dangerous'),
 }
 
 

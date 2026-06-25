@@ -101,6 +101,21 @@
   - /usr/libexec/cydia/firmware\.sh
   - /private/var/cache/apt/
   - /Library/MobileSubstrate/CydiaSubstrate\.dylib
+  - undecimus://
+  - sileo://
+  - zbra://
+  - filza://
+  - /Applications/Sileo\.app
+  - /Applications/Zebra\.app
+  - /usr/lib/ABDYLD\.dylib
+  - /var/mobile/Library/Preferences/ABPattern
+  - systemhook\.dylib
+  - roothideinit\.dylib
+  - SubstrateLoader\.dylib
+  - SSLKillSwitch2\.dylib
+  - SSLKillSwitch\.dylib
+  - TweakInject\.dylib
+  - libhooker
   severity: good
   type: RegexOr
   metadata:
@@ -563,3 +578,355 @@
     masvs: network-2
     owasp-mobile: m3
     ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x04f-Testing-Network-Communication.md#verifying-data-encryption-on-the-network-mstg-network-1-and-mstg-network-2
+- id: ios_tampering_detection
+  message: >-
+    This App may have tampering detection capabilities using IOSSecuritySuite
+    or similar anti-tampering framework.
+  input_case: exact
+  pattern:
+    - IOSSecuritySuite
+    - amIJailbroken\(
+    - amIDebugged\(
+    - amITampered\(
+    - amIReverseEngineered\(
+    - amIRuntimeHooked\(
+    - amIProxied\(
+    - FileIntegrityCheck
+    - amIMSHooked\(
+    - denySymbolHook\(
+    - hasBreakpointAt\(
+    - hasWatchpoint\(
+    - amIInLockdownMode\(
+  severity: good
+  type: RegexOr
+  metadata:
+    cvss: 0
+    cwe: ''
+    masvs: resilience-3
+    owasp-mobile: ''
+    ref: https://github.com/securing/IOSSecuritySuite
+- id: ios_runtime_hook_detection
+  message: >-
+    This App may detect runtime hooking or dynamic library injection
+    using low-level dyld and Objective-C runtime APIs.
+  input_case: exact
+  pattern:
+    - _dyld_image_count\(
+    - _dyld_get_image_name\(
+    - _dyld_get_image_header\(
+    - _dyld_get_image_vmaddr_slide\(
+    - class_getInstanceMethod\(
+    - method_getImplementation\(
+    - object_getClass\(
+    - dladdr\(
+  severity: good
+  type: RegexOr
+  metadata:
+    cvss: 0
+    cwe: ''
+    masvs: resilience-4
+    owasp-mobile: ''
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x06j-Testing-Resiliency-Against-Reverse-Engineering.md
+- id: ios_debugger_detection_swift
+  message: >-
+    This App has debugger detection capabilities using sysctl, ptrace,
+    or Mach thread inspection APIs.
+  input_case: exact
+  pattern:
+    - sysctl\(
+    - PT_DENY_ATTACH
+    - P_TRACED
+    - isParentPidUnexpected
+    - getppid\(\)
+    - task_threads\(
+    - thread_get_state\(
+  severity: good
+  type: RegexOr
+  metadata:
+    cvss: 0
+    cwe: ''
+    masvs: resilience-2
+    owasp-mobile: ''
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x06j-Testing-Resiliency-Against-Reverse-Engineering.md#using-sysctl
+- id: ios_integrity_check
+  message: >-
+    This App may verify its own code or resource integrity at runtime
+    using hash validation or Mach-O section inspection.
+  input_case: exact
+  pattern:
+    - CC_SHA256\(
+    - SecCodeCheckValidity
+    - embedded\.mobileprovision
+    - __TEXT\.__text
+    - _dyld_get_image_vmaddr_slide\(
+  severity: good
+  type: RegexOr
+  metadata:
+    cvss: 0
+    cwe: ''
+    masvs: resilience-3
+    owasp-mobile: ''
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x06j-Testing-Resiliency-Against-Reverse-Engineering.md
+- id: ios_ssl_pinning_custom
+  message: >-
+    This App may implement SSL/TLS certificate pinning using
+    SecTrust APIs or custom URLSession delegate methods.
+  input_case: exact
+  pattern:
+    - SecTrustEvaluateWithError
+    - SecTrustSetAnchorCertificates
+    - serverTrust
+    - SecTrustGetCertificateAtIndex
+    - CertificatePinning
+    - PublicKeyPinning
+  severity: good
+  type: RegexOr
+  metadata:
+    cvss: 0
+    cwe: cwe-295
+    masvs: network-4
+    owasp-mobile: m3
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05g-Testing-Network-Communication.md#testing-custom-certificate-stores-and-certificate-pinning-mstg-network-4
+- id: ios_proxy_detection
+  message: >-
+    This App may detect HTTP/HTTPS proxy settings to prevent
+    MITM interception of network traffic.
+  input_case: exact
+  pattern:
+    - CFNetworkCopySystemProxySettings
+    - kCFNetworkProxiesHTTPProxy
+    - kCFNetworkProxiesHTTPEnable
+  severity: good
+  type: RegexOr
+  metadata:
+    cvss: 0
+    cwe: ''
+    masvs: resilience-3
+    owasp-mobile: ''
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x06j-Testing-Resiliency-Against-Reverse-Engineering.md
+- id: ios_screenshot_prevention
+  message: This App may prevent screenshots or screen recording.
+  input_case: exact
+  pattern: makeSecure\(|\.isSecureTextEntry\s*=\s*true|willResignActiveNotification.*blur|UIApplicationUserDidTakeScreenshotNotification
+  severity: good
+  type: Regex
+  metadata:
+    cvss: 0
+    cwe: ''
+    masvs: storage-9
+    owasp-mobile: ''
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x06d-Testing-Data-Storage.md#finding-sensitive-data-in-screenshots
+- id: ios_iap_sdk
+  message: >-
+    This App uses an In-App Purchase or Paywall SDK.
+    These SDKs manage subscriptions and purchases.
+  input_case: exact
+  pattern:
+    - RevenueCat
+    - Purchases\.configure
+    - Adapty\.activate
+    - AdaptyUI
+    - Superwall
+    - Paywall\.configure
+    - Qonversion
+    - Purchasely
+    - Apphud
+    - ApphudSDK
+  severity: info
+  type: RegexOr
+  metadata:
+    cvss: 0
+    cwe: ''
+    masvs: ''
+    owasp-mobile: ''
+- id: ios_no_cert_pinning
+  message: >-
+    App uses URLSession for network calls without implementing
+    certificate pinning. This makes the app vulnerable to MITM attacks.
+  input_case: exact
+  pattern:
+    - URLSession
+    - urlSession.*didReceive.*challenge|SecTrustEvaluateWithError|PinnedCertificatesTrustEvaluator|TrustKit
+  severity: warning
+  type: RegexAndNot
+  metadata:
+    cvss: 5.9
+    cwe: cwe-295
+    masvs: network-4
+    owasp-mobile: m3
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05g-Testing-Network-Communication.md#testing-custom-certificate-stores-and-certificate-pinning-mstg-network-4
+- id: ios_allow_arbitrary_loads
+  message: >-
+    App Transport Security is configured to allow arbitrary loads.
+    This disables HTTPS enforcement for all network connections.
+  input_case: exact
+  pattern: NSAllowsArbitraryLoads.{0,20}(true|YES)
+  severity: high
+  type: Regex
+  metadata:
+    cvss: 5.0
+    cwe: cwe-319
+    masvs: network-1
+    owasp-mobile: m3
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x06g-Testing-Network-Communication.md
+- id: ios_insecure_userdefaults
+  message: >-
+    Sensitive data like passwords, tokens, or keys should not be
+    stored in UserDefaults as it is not encrypted.
+  input_case: lower
+  pattern:
+    - userdefaults
+    - password|token|secret|apikey|api_key|credential|sessionid
+  severity: warning
+  type: RegexAnd
+  metadata:
+    cvss: 4.0
+    cwe: cwe-312
+    masvs: storage-2
+    owasp-mobile: m2
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x06d-Testing-Data-Storage.md#nsuserdefaults
+- id: ios_http_cleartext
+  message: >-
+    App may use cleartext HTTP connections. Use HTTPS to protect
+    data in transit from interception.
+  input_case: exact
+  pattern: "[\"']http://[a-zA-Z0-9]"
+  severity: warning
+  type: Regex
+  metadata:
+    cvss: 4.3
+    cwe: cwe-319
+    masvs: network-1
+    owasp-mobile: m3
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x04f-Testing-Network-Communication.md#verifying-data-encryption-on-the-network-mstg-network-1-and-mstg-network-2
+- id: ios_weak_server_trust
+  message: >-
+    App may accept server certificates without proper validation
+    in URLSession delegate. Ensure the server trust evaluation
+    verifies the certificate chain properly.
+  input_case: exact
+  pattern:
+    - urlSession.*didReceive.*challenge|URLAuthenticationMethodServerTrust
+    - completionHandler\(\.useCredential|\.performDefaultHandling
+  severity: high
+  type: RegexAnd
+  metadata:
+    cvss: 7.4
+    cwe: cwe-295
+    masvs: network-3
+    owasp-mobile: m3
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x06g-Testing-Network-Communication.md
+- id: ios_cryptokit_insecure
+  message: >-
+    App uses CryptoKit's explicitly insecure hash algorithms
+    (Insecure.MD5 or Insecure.SHA1). These are marked insecure
+    by Apple and should not be used for security purposes.
+  input_case: exact
+  pattern: Insecure\.MD5|Insecure\.SHA1
+  severity: high
+  type: Regex
+  metadata:
+    cvss: 5.9
+    cwe: cwe-327
+    masvs: crypto-4
+    owasp-mobile: m5
+    ref: https://developer.apple.com/documentation/cryptokit/insecure
+- id: ios_cryptokit_secure
+  message: >-
+    App uses CryptoKit modern cryptographic APIs (AES-GCM,
+    ChaChaPoly, HKDF, P256/P384/P521, Curve25519).
+  input_case: exact
+  pattern:
+    - AES\.GCM
+    - ChaChaPoly
+    - HKDF
+    - P256
+    - P384
+    - P521
+    - Curve25519
+    - SymmetricKey
+  severity: good
+  type: RegexOr
+  metadata:
+    cvss: 0
+    cwe: ''
+    masvs: crypto-1
+    owasp-mobile: ''
+    ref: https://developer.apple.com/documentation/cryptokit
+- id: ios_third_party_crypto
+  message: >-
+    App uses a third-party cryptography library. Verify the library
+    is well-maintained and implements crypto correctly.
+  input_case: exact
+  pattern:
+    - import CryptoSwift
+    - import RNCryptor
+    - import Sodium
+    - import SwCrypt
+    - import Themis
+    - import SwiftJWT
+    - import JOSESwift
+  severity: info
+  type: RegexOr
+  metadata:
+    cvss: 0
+    cwe: ''
+    masvs: crypto-2
+    owasp-mobile: ''
+- id: ios_cryptoswift_weak_mode
+  message: >-
+    App uses CryptoSwift with a weak cipher mode (ECB) or weak
+    algorithm (DES, Blowfish, RC2). Use AES with GCM or CBC mode.
+  input_case: exact
+  pattern: \.ECB|Blowfish\(|DES\(|RC2\(
+  severity: high
+  type: Regex
+  metadata:
+    cvss: 5.9
+    cwe: cwe-327
+    masvs: crypto-3
+    owasp-mobile: m5
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x04g-Testing-Cryptography.md#weak-block-cipher-mode
+- id: ios_hardcoded_crypto_key
+  message: >-
+    App may contain hardcoded cryptographic keys. Encryption keys
+    should be securely generated and stored in the Keychain.
+  input_case: exact
+  pattern: SymmetricKey\(data:\s*Data\(|SecKeyCreateWithData\(.*kSecAttrKeyType
+  severity: high
+  type: Regex
+  metadata:
+    cvss: 7.4
+    cwe: cwe-321
+    masvs: crypto-1
+    owasp-mobile: m5
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x04g-Testing-Cryptography.md#identifying-insecure-andor-deprecated-cryptographic-algorithms-mstg-crypto-4
+- id: ios_hardcoded_iv
+  message: >-
+    App may use a hardcoded initialization vector (IV) or nonce.
+    IVs/nonces should be randomly generated for each encryption
+    operation.
+  input_case: lower
+  pattern: (iv|nonce)\s*[:=]\s*"[0-9a-f]+"|(iv|nonce)\s*[:=]\s*Data\(\[|\.iv\s*=\s*"
+  severity: high
+  type: Regex
+  metadata:
+    cvss: 5.9
+    cwe: cwe-329
+    masvs: crypto-3
+    owasp-mobile: m5
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x04g-Testing-Cryptography.md
+- id: ios_commoncrypto_import
+  message: >-
+    App imports CommonCrypto (legacy C-based cryptography framework).
+    Consider migrating to CryptoKit for modern Swift applications.
+  input_case: exact
+  pattern: import CommonCrypto|CCCrypt\(|CCHmac\(|CCKeyDerivationPBKDF\(
+  severity: info
+  type: Regex
+  metadata:
+    cvss: 0
+    cwe: ''
+    masvs: crypto-2
+    owasp-mobile: ''
+    ref: https://developer.apple.com/documentation/cryptokit

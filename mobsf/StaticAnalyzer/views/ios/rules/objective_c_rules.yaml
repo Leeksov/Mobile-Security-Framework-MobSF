@@ -101,6 +101,21 @@
   - /usr/libexec/cydia/firmware\.sh
   - /private/var/cache/apt/
   - /Library/MobileSubstrate/CydiaSubstrate\.dylib
+  - undecimus://
+  - sileo://
+  - zbra://
+  - filza://
+  - /Applications/Sileo\.app
+  - /Applications/Zebra\.app
+  - /usr/lib/ABDYLD\.dylib
+  - /var/mobile/Library/Preferences/ABPattern
+  - systemhook\.dylib
+  - roothideinit\.dylib
+  - SubstrateLoader\.dylib
+  - SSLKillSwitch2\.dylib
+  - SSLKillSwitch\.dylib
+  - TweakInject\.dylib
+  - libhooker
   severity: good
   type: RegexOr
   metadata:
@@ -393,3 +408,117 @@
     masvs: auth-8
     owasp-mobile: m1
     ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x06f-Testing-Local-Authentication.md#local-authentication-framework
+- id: ios_debugger_detection_objc
+  message: >-
+    This App has debugger detection capabilities using sysctl
+    or ptrace APIs.
+  input_case: exact
+  pattern:
+    - sysctl\(
+    - PT_DENY_ATTACH
+    - P_TRACED
+    - getppid\(\)
+  severity: good
+  type: RegexOr
+  metadata:
+    cvss: 0
+    cwe: ''
+    masvs: resilience-2
+    owasp-mobile: ''
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x06j-Testing-Resiliency-Against-Reverse-Engineering.md#using-sysctl
+- id: ios_runtime_hook_detection_objc
+  message: >-
+    This App may detect runtime hooking or method swizzling
+    using Objective-C runtime and dyld APIs.
+  input_case: exact
+  pattern:
+    - dladdr\(
+    - _dyld_image_count\(\)
+    - _dyld_get_image_name\(
+    - class_getInstanceMethod\(
+    - method_getImplementation\(
+    - method_exchangeImplementations\(
+  severity: good
+  type: RegexOr
+  metadata:
+    cvss: 0
+    cwe: ''
+    masvs: resilience-4
+    owasp-mobile: ''
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x06j-Testing-Resiliency-Against-Reverse-Engineering.md
+- id: ios_insecure_nsuserdefaults
+  message: >-
+    Sensitive data like passwords, tokens, or keys should not be
+    stored in NSUserDefaults as it is not encrypted.
+  input_case: lower
+  pattern:
+    - nsuserdefaults
+    - password|token|secret|apikey|api_key|credential
+  severity: warning
+  type: RegexAnd
+  metadata:
+    cvss: 4.0
+    cwe: cwe-312
+    masvs: storage-2
+    owasp-mobile: m2
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x06d-Testing-Data-Storage.md#nsuserdefaults
+- id: ios_iap_sdk_objc
+  message: >-
+    This App uses an In-App Purchase or Paywall SDK.
+    These SDKs manage subscriptions and purchases.
+  input_case: exact
+  pattern:
+    - RCPurchases
+    - configureWithAPIKey
+    - '\[Adapty activate'
+    - '\[Qonversion launch'
+    - '\[Apphud start'
+  severity: info
+  type: RegexOr
+  metadata:
+    cvss: 0
+    cwe: ''
+    masvs: ''
+    owasp-mobile: ''
+- id: ios_commoncrypto_weak_objc
+  message: >-
+    App uses CommonCrypto with potentially weak configuration.
+    Verify algorithm choice and key derivation parameters.
+  input_case: exact
+  pattern: CCCrypt\(|CCHmac\(|CCKeyDerivationPBKDF\(|CCCryptorCreate\(
+  severity: info
+  type: Regex
+  metadata:
+    cvss: 0
+    cwe: ''
+    masvs: crypto-2
+    owasp-mobile: ''
+- id: ios_hardcoded_key_objc
+  message: >-
+    App may contain hardcoded cryptographic keys or initialization
+    vectors. Keys should be stored in the Keychain and IVs
+    should be randomly generated.
+  input_case: lower
+  pattern: (nsdata|nsmutabledata).{0,40}(key|secret|iv|nonce)|(key|iv|nonce)\s*=\s*@"[0-9a-f]+"
+  severity: high
+  type: Regex
+  metadata:
+    cvss: 7.4
+    cwe: cwe-321
+    masvs: crypto-1
+    owasp-mobile: m5
+    ref: https://github.com/MobSF/owasp-mstg/blob/master/Document/0x04g-Testing-Cryptography.md
+- id: ios_openssl_import
+  message: >-
+    App imports OpenSSL or BoringSSL. These are third-party crypto
+    libraries that need to be kept up to date to avoid known
+    vulnerabilities.
+  input_case: exact
+  pattern: '#import.*openssl|#include.*openssl|#import.*boringssl'
+  severity: info
+  type: Regex
+  metadata:
+    cvss: 0
+    cwe: ''
+    masvs: crypto-2
+    owasp-mobile: ''

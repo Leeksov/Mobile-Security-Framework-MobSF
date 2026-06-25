@@ -215,6 +215,7 @@ def plist_analysis(checksum, src, scan_type):
         msg = 'Reading from Info.plist'
         logger.exception(msg)
         append_scan_status(checksum, msg, repr(exp))
+        return plist_info
 
 
 def get_summary(ats):
@@ -253,7 +254,7 @@ def get_plist_secrets(checksum, app_dir):
                 nxt = index + 1
                 value = (
                     _remove_tags(
-                        xml_list[nxt])if nxt < len(xml_list) else False)
+                        xml_list[nxt]) if nxt < len(xml_list) else False)
                 if value and ' ' not in value:
                     result_list.add(
                         f'{_remove_tags(line)} : {_remove_tags(value)}')

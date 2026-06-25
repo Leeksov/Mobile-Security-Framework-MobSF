@@ -17,7 +17,7 @@
   type: Regex
   severity: info
 - id: api_safari_view
-  message: SFSafariViewController Componaent
+  message: SFSafariViewController Component
   input_case: exact
   pattern: SFSafariViewController
   type: Regex
@@ -25,7 +25,7 @@
 - id: api_encryption
   message: Encryption API
   input_case: exact
-  pattern: CommonCrypto|CryptoKit
+  pattern: CommonCrypto|CryptoKit|CryptoSwift|RNCryptor|Sodium|SwCrypt|Themis|JOSESwift|Security\.framework
   type: Regex
   severity: info
 - id: api_webview_load
@@ -80,5 +80,23 @@
   message: UIActivity Sharing
   input_case: exact
   pattern: UIActivity
+  type: Regex
+  severity: info
+- id: api_jailbreak_detection
+  message: Jailbreak Detection SDK
+  input_case: exact
+  pattern: IOSSecuritySuite|SFAntiPiracy|DTTJailbreakDetection
+  type: Regex
+  severity: info
+- id: api_ssl_pinning
+  message: SSL/TLS Certificate Pinning
+  input_case: exact
+  pattern: TrustKit|PinnedCertificatesTrustEvaluator|SecTrustEvaluateWithError|CertificatePinning
+  type: Regex
+  severity: info
+- id: api_iap_sdk
+  message: In-App Purchase SDK
+  input_case: exact
+  pattern: RevenueCat|Adapty|Superwall|Qonversion|Purchasely|Apphud|StoreKit
   type: Regex
   severity: info

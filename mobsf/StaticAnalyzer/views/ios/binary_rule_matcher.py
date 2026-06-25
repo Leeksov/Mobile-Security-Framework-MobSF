@@ -42,6 +42,8 @@ def binary_rule_matcher(checksum, findings, symbols, classdump):
                 tmp_data = data.upper()
             elif rule['input_case'] == 'exact':
                 tmp_data = data
+            else:
+                tmp_data = data
 
             # MATCH TYPE
             if rule['type'] == 'Regex':
